@@ -26,6 +26,15 @@ export function addKeyInfo(data) {
   })
 }
 
+// 生成密钥信息
+export function generateKeyInfo(data) {
+  return request({
+    url: '/contract/keyInfo/generate',
+    method: 'put',
+    data: data
+  })
+}
+
 // 修改密钥信息
 export function updateKeyInfo(data) {
   return request({

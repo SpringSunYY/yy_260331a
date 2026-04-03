@@ -38,6 +38,8 @@
         <spring-framework.version>5.3.39</spring-framework.version>
         <lombok.version>1.18.36</lombok.version>
         <mybatis-plus.version>3.5.9</mybatis-plus.version>
+        <hutool.version>5.8.26</hutool.version>
+        <jdk18non.version>1.78.1</jdk18non.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -148,6 +150,18 @@
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
                 <optional>true</optional>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-crypto</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${jdk18non.version}</version>
             </dependency>
 
             <dependency>

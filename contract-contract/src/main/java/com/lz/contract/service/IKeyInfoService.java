@@ -2,6 +2,7 @@ package com.lz.contract.service;
 
 import java.util.List;
 import com.lz.contract.model.domain.KeyInfo;
+import com.lz.contract.model.vo.keyInfo.KeyInfoGenerateVo;
 import com.lz.contract.model.vo.keyInfo.KeyInfoVo;
 import com.lz.contract.model.dto.keyInfo.KeyInfoQuery;
 
@@ -79,4 +80,15 @@ public interface IKeyInfoService extends IService<KeyInfo>
      * @return KeyInfoVO集合
      */
     List<KeyInfoVo> convertVoList(List<KeyInfo> keyInfoList);
+
+    KeyInfoGenerateVo generateKeyInfo();
+
+    /**
+     * 根据私钥配对验证公钥
+     *
+     * @param privateKey 私钥
+     * @param publicKey 公钥
+     * @return 是否匹配
+     */
+    boolean matchKeyPair(String privateKey, String publicKey);
 }

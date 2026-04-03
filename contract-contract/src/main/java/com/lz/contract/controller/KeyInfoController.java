@@ -2,6 +2,8 @@ package com.lz.contract.controller;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.lz.contract.model.vo.keyInfo.KeyInfoGenerateVo;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.annotation.Resource;
@@ -90,6 +92,16 @@ public class KeyInfoController extends BaseController
     {
         KeyInfo keyInfo = KeyInfoInsert.insertToObj(keyInfoInsert);
         return toAjax(keyInfoService.insertKeyInfo(keyInfo));
+    }
+
+    /**
+     * 生成密钥信息
+     */
+    @PreAuthorize("@ss.hasPermi('contract:keyInfo:add')")
+    @PutMapping("/generate")
+    public AjaxResult generate(){
+        KeyInfoGenerateVo keyInfoGenerateVo = keyInfoService.generateKeyInfo();
+        return success(keyInfoGenerateVo);
     }
 
     /**
