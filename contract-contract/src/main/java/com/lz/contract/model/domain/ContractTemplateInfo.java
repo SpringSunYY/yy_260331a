@@ -49,6 +49,9 @@ public class ContractTemplateInfo implements Serializable
     /** 创建人 */
     @Excel(name = "创建人")
     private Long userId;
+    @Excel(name = "创建人", type = Excel.Type.EXPORT)
+    @TableField(exist = false)
+    private String userName;
 
     /** 创建时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")

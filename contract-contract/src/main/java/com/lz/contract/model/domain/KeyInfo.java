@@ -55,6 +55,7 @@ public class KeyInfo implements Serializable {
     @Excel(name = "创建人", type = Excel.Type.IMPORT)
     private Long userId;
     @Excel(name = "创建人", type = Excel.Type.EXPORT)
+    @TableField(exist = false)
     private String userName;
 
     /**

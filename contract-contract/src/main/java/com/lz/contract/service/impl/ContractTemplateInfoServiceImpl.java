@@ -5,10 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.stream.Collectors;
+
+import com.lz.common.core.domain.entity.SysUser;
+import com.lz.common.utils.SecurityUtils;
 import com.lz.common.utils.StringUtils;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.lz.common.utils.DateUtils;
+import com.lz.system.service.ISysUserService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -32,6 +36,9 @@ public class ContractTemplateInfoServiceImpl extends ServiceImpl<ContractTemplat
     @Resource
     private ContractTemplateInfoMapper contractTemplateInfoMapper;
 
+    @Resource
+    private ISysUserService sysUserService;
+
     //region mybatis代码
     /**
      * 查询合同模板信息
@@ -54,7 +61,14 @@ public class ContractTemplateInfoServiceImpl extends ServiceImpl<ContractTemplat
     @Override
     public List<ContractTemplateInfo> selectContractTemplateInfoList(ContractTemplateInfo contractTemplateInfo)
     {
-        return contractTemplateInfoMapper.selectContractTemplateInfoList(contractTemplateInfo);
+        List<ContractTemplateInfo> contractTemplateInfos = contractTemplateInfoMapper.selectContractTemplateInfoList(contractTemplateInfo);
+        for (ContractTemplateInfo info : contractTemplateInfos) {
+            SysUser sysUser = sysUserService.selectUserById(info.getUserId());
+            if (StringUtils.isNotNull(sysUser)) {
+                info.setUserName(sysUser.getUserName());
+            }
+        }
+        return contractTemplateInfos;
     }
 
     /**
@@ -66,6 +80,7 @@ public class ContractTemplateInfoServiceImpl extends ServiceImpl<ContractTemplat
     @Override
     public int insertContractTemplateInfo(ContractTemplateInfo contractTemplateInfo)
     {
+        contractTemplateInfo.setUserId(SecurityUtils.getUserId());
         contractTemplateInfo.setCreateTime(DateUtils.getNowDate());
         return contractTemplateInfoMapper.insertContractTemplateInfo(contractTemplateInfo);
     }
@@ -79,6 +94,7 @@ public class ContractTemplateInfoServiceImpl extends ServiceImpl<ContractTemplat
     @Override
     public int updateContractTemplateInfo(ContractTemplateInfo contractTemplateInfo)
     {
+        contractTemplateInfo.setUpdateBy(SecurityUtils.getUsername());
         contractTemplateInfo.setUpdateTime(DateUtils.getNowDate());
         return contractTemplateInfoMapper.updateContractTemplateInfo(contractTemplateInfo);
     }
