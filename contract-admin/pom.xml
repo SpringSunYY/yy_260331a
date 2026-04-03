@@ -54,6 +54,11 @@
             <artifactId>contract-generator</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.lz</groupId>
+            <artifactId>contract-contract</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lz.contract.mapper.ContractInfoMapper">
+    
+    <resultMap type="ContractInfo" id="ContractInfoResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="type"    column="type"    />
+        <result property="fileUrl"    column="file_url"    />
+        <result property="partyA"    column="party_a"    />
+        <result property="partyB"    column="party_b"    />
+        <result property="amount"    column="amount"    />
+        <result property="terms"    column="terms"    />
+        <result property="status"    column="status"    />
+        <result property="keyId"    column="key_id"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="auditUser"    column="audit_user"    />
+        <result property="auditTime"    column="audit_time"    />
+        <result property="auditDesc"    column="audit_desc"    />
+        <result property="remark"    column="remark"    />
+        <result property="userId"    column="user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectContractInfoVo">
+        select id, name, type, file_url, party_a, party_b, amount, terms, status, key_id, audit_status, audit_user, audit_time, audit_desc, remark, user_id, create_time, update_by, update_time from tb_contract_info
+    </sql>
+
+    <select id="selectContractInfoList" parameterType="ContractInfo" resultMap="ContractInfoResult">
+        <include refid="selectContractInfoVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="partyA != null  and partyA != ''"> and party_a like concat('%', #{partyA}, '%')</if>
+            <if test="partyB != null  and partyB != ''"> and party_b like concat('%', #{partyB}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and audit_status = #{auditStatus}</if>
+            <if test="auditUser != null  and auditUser != ''"> and audit_user like concat('%', #{auditUser}, '%')</if>
+            <if test="params.beginAuditTime != null and params.beginAuditTime != '' and params.endAuditTime != null and params.endAuditTime != ''"> and DATE_FORMAT(audit_time, '%Y-%m-%d') between #{params.beginAuditTime} and #{params.endAuditTime}</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectContractInfoById" parameterType="Long" resultMap="ContractInfoResult">
+        <include refid="selectContractInfoVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertContractInfo" parameterType="ContractInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_contract_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+            <if test="partyA != null and partyA != ''">party_a,</if>
+            <if test="partyB != null and partyB != ''">party_b,</if>
+            <if test="amount != null">amount,</if>
+            <if test="terms != null">terms,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="keyId != null">key_id,</if>
+            <if test="auditStatus != null and auditStatus != ''">audit_status,</if>
+            <if test="auditUser != null">audit_user,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="auditDesc != null">audit_desc,</if>
+            <if test="remark != null">remark,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+            <if test="partyA != null and partyA != ''">#{partyA},</if>
+            <if test="partyB != null and partyB != ''">#{partyB},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="terms != null">#{terms},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="keyId != null">#{keyId},</if>
+            <if test="auditStatus != null and auditStatus != ''">#{auditStatus},</if>
+            <if test="auditUser != null">#{auditUser},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="auditDesc != null">#{auditDesc},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateContractInfo" parameterType="ContractInfo">
+        update tb_contract_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+            <if test="partyA != null and partyA != ''">party_a = #{partyA},</if>
+            <if test="partyB != null and partyB != ''">party_b = #{partyB},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="terms != null">terms = #{terms},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="keyId != null">key_id = #{keyId},</if>
+            <if test="auditStatus != null and auditStatus != ''">audit_status = #{auditStatus},</if>
+            <if test="auditUser != null">audit_user = #{auditUser},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="auditDesc != null">audit_desc = #{auditDesc},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteContractInfoById" parameterType="Long">
+        delete from tb_contract_info where id = #{id}
+    </delete>
+
+    <delete id="deleteContractInfoByIds" parameterType="String">
+        delete from tb_contract_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
