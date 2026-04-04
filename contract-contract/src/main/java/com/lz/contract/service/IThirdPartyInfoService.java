@@ -2,6 +2,7 @@ package com.lz.contract.service;
 
 import java.util.List;
 import com.lz.contract.model.domain.ThirdPartyInfo;
+import com.lz.contract.model.dto.thirdPartyInfo.ThirdPartyInfoEdit;
 import com.lz.contract.model.vo.thirdPartyInfo.ThirdPartyInfoVo;
 import com.lz.contract.model.dto.thirdPartyInfo.ThirdPartyInfoQuery;
 
@@ -46,7 +47,7 @@ public interface IThirdPartyInfoService extends IService<ThirdPartyInfo>
      * @param thirdPartyInfo 第三方信息
      * @return 结果
      */
-    public int updateThirdPartyInfo(ThirdPartyInfo thirdPartyInfo);
+    public int updateThirdPartyInfo(ThirdPartyInfoEdit thirdPartyInfo);
 
     /**
      * 批量删除第三方信息

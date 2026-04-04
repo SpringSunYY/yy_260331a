@@ -3,6 +3,7 @@ package com.lz.contract.model.dto.thirdPartyInfo;
 import java.io.Serializable;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 import com.lz.contract.model.domain.ThirdPartyInfo;
@@ -20,32 +21,14 @@ public class ThirdPartyInfoEdit implements Serializable
     /** 编号 */
     private Long id;
 
-    /** 合同编号 */
-    private Long contractId;
+    /** 公钥 */
+    @NotEmpty(message = "公钥不能为空")
+    private String publicKey;
 
-    /** 合同名称 */
-    private String name;
-
-    /** 合同类型 */
-    private String type;
-
-    /** 合同文件 */
-    private String fileUrl;
-
-    /** 合同状态 */
-    private String contractStatus;
-
-    /** 密钥信息 */
-    private Long keyId;
-
-    /** 校验状态 */
-    private String status;
 
     /** 备注 */
     private String remark;
 
-    /** 用户 */
-    private Long userId;
 
     /**
      * 对象转封装类

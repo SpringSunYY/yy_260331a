@@ -7,12 +7,14 @@ import com.lz.common.core.domain.entity.SysUser;
 import com.lz.common.utils.DateUtils;
 import com.lz.common.utils.SecurityUtils;
 import com.lz.common.utils.StringUtils;
+import com.lz.common.utils.ThrowUtils;
 import com.lz.contract.enums.ContractStatusEnum;
 import com.lz.contract.enums.ThirdPartyStatusEnum;
 import com.lz.contract.mapper.ThirdPartyInfoMapper;
 import com.lz.contract.model.domain.ContractInfo;
 import com.lz.contract.model.domain.KeyInfo;
 import com.lz.contract.model.domain.ThirdPartyInfo;
+import com.lz.contract.model.dto.thirdPartyInfo.ThirdPartyInfoEdit;
 import com.lz.contract.model.dto.thirdPartyInfo.ThirdPartyInfoQuery;
 import com.lz.contract.model.vo.thirdPartyInfo.ThirdPartyInfoVo;
 import com.lz.contract.service.IContractInfoService;
@@ -105,7 +107,7 @@ public class ThirdPartyInfoServiceImpl extends ServiceImpl<ThirdPartyInfoMapper,
         queryWrapper.eq(ThirdPartyInfo::getUserId, sysUser.getUserId());
         queryWrapper.eq(ThirdPartyInfo::getContractId, contractInfo.getId());
         List<ThirdPartyInfo> list = this.list(queryWrapper);
-        if (StringUtils.isNotEmpty( list)) {
+        if (StringUtils.isNotEmpty(list)) {
             throw new RuntimeException("该用户已存在第三方信息");
         }
         thirdPartyInfo.setName(contractInfo.getName());
@@ -122,11 +124,22 @@ public class ThirdPartyInfoServiceImpl extends ServiceImpl<ThirdPartyInfoMapper,
     /**
      * 修改第三方信息
      *
-     * @param thirdPartyInfo 第三方信息
      * @return 结果
      */
     @Override
-    public int updateThirdPartyInfo(ThirdPartyInfo thirdPartyInfo) {
+    public int updateThirdPartyInfo(ThirdPartyInfoEdit thirdPartyInfoEdit) {
+        ThrowUtils.throwIf(StringUtils.isEmpty(thirdPartyInfoEdit.getPublicKey()), "公钥不能为空");
+        //先查询到第三方信息
+        ThirdPartyInfo thirdPartyInfo = thirdPartyInfoMapper.selectThirdPartyInfoById(thirdPartyInfoEdit.getId());
+        ThrowUtils.throwIf(StringUtils.isNull(thirdPartyInfo), "第三方信息不存在");
+        //先判断是否是第三方
+        ThrowUtils.throwIf(!thirdPartyInfo.getUserId().equals(SecurityUtils.getUserId()), "您没有权限修校验该第三方信息");
+        //查到key
+        KeyInfo keyInfo = keyInfoService.selectKeyInfoById(thirdPartyInfo.getKeyId());
+        ThrowUtils.throwIf(StringUtils.isNull(keyInfo), "密钥不存在");
+        ThrowUtils.throwIf(!keyInfo.getPublicKey().equals(thirdPartyInfoEdit.getPublicKey()), "公钥不一致");
+        thirdPartyInfo.setCheckTime(DateUtils.getNowDate());
+        thirdPartyInfo.setStatus(ThirdPartyStatusEnum.THIRD_PARTY_STATUS_2.getValue());
         thirdPartyInfo.setUpdateBy(SecurityUtils.getUsername());
         thirdPartyInfo.setUpdateTime(DateUtils.getNowDate());
         return thirdPartyInfoMapper.updateThirdPartyInfo(thirdPartyInfo);

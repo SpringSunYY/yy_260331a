@@ -160,11 +160,11 @@
           <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="150" fixed="right" class-name="small-padding fixed-width">
         <template #default="scope">
-<!--          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"-->
-<!--                     v-hasPermi="['contract:thirdPartyInfo:edit']">修改-->
-<!--          </el-button>-->
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+                     v-hasPermi="['contract:thirdPartyInfo:edit']">校验
+          </el-button>
           <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                      v-hasPermi="['contract:thirdPartyInfo:remove']">删除
           </el-button>
@@ -184,52 +184,16 @@
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="thirdPartyInfoRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractId">
-          <el-input v-model="form.contractId" placeholder="请输入合同编号"/>
+          <el-input v-model="form.contractId" :readonly="true" placeholder="请输入合同编号"/>
         </el-form-item>
         <el-form-item label="合同名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入合同名称"/>
+          <el-input v-model="form.name" :readonly="true" placeholder="请输入合同名称"/>
         </el-form-item>
-        <el-form-item label="合同类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择合同类型">
-            <el-option
-                v-for="dict in contract_template_type"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="合同文件" prop="fileUrl">
-          <file-upload v-model="form.fileUrl"/>
-        </el-form-item>
-        <el-form-item label="合同状态" prop="contractStatus">
-          <el-select v-model="form.contractStatus" placeholder="请选择合同状态">
-            <el-option
-                v-for="dict in contract_status"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="密钥信息" prop="keyId">
-          <el-input v-model="form.keyId" placeholder="请输入密钥信息"/>
-        </el-form-item>
-        <el-form-item label="校验状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择校验状态">
-            <el-option
-                v-for="dict in third_party_status"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-            ></el-option>
-          </el-select>
+        <el-form-item label="公钥" prop="publicKey">
+          <el-input v-model="form.publicKey"  type="textarea" placeholder="请输入内容"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
-        </el-form-item>
-        <el-form-item label="用户" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户"/>
         </el-form-item>
       </el-form>
       <template #footer>

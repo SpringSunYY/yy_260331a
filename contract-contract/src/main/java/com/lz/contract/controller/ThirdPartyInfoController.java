@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -98,10 +99,9 @@ public class ThirdPartyInfoController extends BaseController
     @PreAuthorize("@ss.hasPermi('contract:thirdPartyInfo:edit')")
     @Log(title = "第三方信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody ThirdPartyInfoEdit thirdPartyInfoEdit)
+    public AjaxResult edit(@Validated @RequestBody ThirdPartyInfoEdit thirdPartyInfoEdit)
     {
-        ThirdPartyInfo thirdPartyInfo = ThirdPartyInfoEdit.editToObj(thirdPartyInfoEdit);
-        return toAjax(thirdPartyInfoService.updateThirdPartyInfo(thirdPartyInfo));
+        return toAjax(thirdPartyInfoService.updateThirdPartyInfo(thirdPartyInfoEdit));
     }
 
     /**
