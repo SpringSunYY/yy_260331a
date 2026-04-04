@@ -6,6 +6,7 @@ import cn.hutool.crypto.asymmetric.KeyType;
 import cn.hutool.crypto.asymmetric.SM2;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.lz.common.annotation.DataScope;
 import com.lz.common.core.domain.entity.SysUser;
 import com.lz.common.exception.ServiceException;
 import com.lz.common.utils.DateUtils;
@@ -59,6 +60,7 @@ public class KeyInfoServiceImpl extends ServiceImpl<KeyInfoMapper, KeyInfo> impl
      * @param keyInfo 密钥信息
      * @return 密钥信息
      */
+    @DataScope(deptAlias = "tb_key_info", userAlias = "tb_key_info")
     @Override
     public List<KeyInfo> selectKeyInfoList(KeyInfo keyInfo) {
         List<KeyInfo> keyInfos = keyInfoMapper.selectKeyInfoList(keyInfo);

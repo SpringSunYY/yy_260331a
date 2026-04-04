@@ -52,6 +52,13 @@
             <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
                 and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}
             </if>
+            <if test="userId != null or (createBy != null and createBy != '')">
+                and (
+                <if test="userId != null">user_id = #{userId}</if>
+                <if test="userId != null and createBy != null and createBy != ''">or</if>
+                <if test="createBy != null and createBy != ''">create_by = #{createBy}</if>
+                )
+            </if>
         </where>
         order by create_time desc
     </select>
@@ -106,6 +113,7 @@
             <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
             <if test="contractStatus != null and contractStatus != ''">contract_status = #{contractStatus},</if>
             <if test="keyId != null">key_id = #{keyId},</if>
+            <if test="checkTime != null">check_time = #{checkTime},</if>
             <if test="status != null and status != ''">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>

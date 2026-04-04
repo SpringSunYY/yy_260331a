@@ -201,6 +201,13 @@ public class SysRoleController extends BaseController
         return getDataTable(list);
     }
 
+    @GetMapping("/authUser/allocatedList/all")
+    public TableDataInfo allocatedAllList(SysUser user) {
+        startPage();
+        List<SysUser> list = userService.selectAllocatedListAll(user);
+        return getDataTable(list);
+    }
+
     /**
      * 查询未分配用户角色列表
      */

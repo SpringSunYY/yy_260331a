@@ -2,6 +2,7 @@ package com.lz.contract.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.lz.common.annotation.DataScope;
 import com.lz.common.core.domain.entity.SysUser;
 import com.lz.common.utils.DateUtils;
 import com.lz.common.utils.SecurityUtils;
@@ -61,6 +62,7 @@ public class ContractInfoServiceImpl extends ServiceImpl<ContractInfoMapper, Con
      * @return 合同信息
      */
     @Override
+    @DataScope(deptAlias = "tb_contract_info", userAlias = "tb_contract_info")
     public List<ContractInfo> selectContractInfoList(ContractInfo contractInfo) {
         List<ContractInfo> contractInfos = contractInfoMapper.selectContractInfoList(contractInfo);
         for (ContractInfo info : contractInfos) {
@@ -167,7 +169,8 @@ public class ContractInfoServiceImpl extends ServiceImpl<ContractInfoMapper, Con
             throw new RuntimeException("密钥信息不存在");
         }
         //校验密钥信息
-        if (!keyInfo.getUserId().equals(contractInfoDb.getUserId())) {
+        if (!keyInfo.getUserId().equals(contractInfoDb.getUserId())
+                || !keyInfo.getUserId().equals(SecurityUtils.getUserId())) {
             throw new RuntimeException("密钥信息不属于当前用户");
         }
         if (!keyInfoService.matchKeyPair(signInfo.getPrivateKey(), keyInfo.getPublicKey())) {

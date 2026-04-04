@@ -67,6 +67,10 @@ public class ThirdPartyInfoServiceImpl extends ServiceImpl<ThirdPartyInfoMapper,
      */
     @Override
     public List<ThirdPartyInfo> selectThirdPartyInfoList(ThirdPartyInfo thirdPartyInfo) {
+        if (!SecurityUtils.hasPermi("contract:thirdPartyInfo:all")) {
+            thirdPartyInfo.setUserId(SecurityUtils.getUserId());
+            thirdPartyInfo.setCreateBy(SecurityUtils.getUsername());
+        }
         List<ThirdPartyInfo> thirdPartyInfos = thirdPartyInfoMapper.selectThirdPartyInfoList(thirdPartyInfo);
         for (ThirdPartyInfo info : thirdPartyInfos) {
             SysUser sysUser = sysUserService.selectUserById(info.getUserId());
@@ -132,6 +136,10 @@ public class ThirdPartyInfoServiceImpl extends ServiceImpl<ThirdPartyInfoMapper,
         //先查询到第三方信息
         ThirdPartyInfo thirdPartyInfo = thirdPartyInfoMapper.selectThirdPartyInfoById(thirdPartyInfoEdit.getId());
         ThrowUtils.throwIf(StringUtils.isNull(thirdPartyInfo), "第三方信息不存在");
+        //如果已经校验
+        if (thirdPartyInfo.getStatus().equals(ThirdPartyStatusEnum.THIRD_PARTY_STATUS_2.getValue())) {
+            throw new RuntimeException("该第三方信息已校验");
+        }
         //先判断是否是第三方
         ThrowUtils.throwIf(!thirdPartyInfo.getUserId().equals(SecurityUtils.getUserId()), "您没有权限修校验该第三方信息");
         //查到key

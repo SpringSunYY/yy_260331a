@@ -206,12 +206,15 @@
       <el-table-column label="操作" width="200" fixed="right" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-                     v-hasPermi="['contract:contractInfo:edit']">修改
+                     v-hasPermi="['contract:contractInfo:edit']"
+                     v-if="scope.row.auditStatus !== '2'"
+          >修改
           </el-button>
           <el-button
               link
               type="primary"
               @click="handleAudit(scope.row)"
+              v-if="scope.row.auditStatus !== '2'"
               v-hasPermi="['contract:contractInfo:audit']"
           >审核
           </el-button>
@@ -219,6 +222,7 @@
               link
               type="primary"
               @click="handleSign(scope.row)"
+              v-if="scope.row.status !== '3'"
               v-hasPermi="['contract:contractInfo:edit']"
           >签署
           </el-button>
@@ -430,15 +434,17 @@
 
 <script setup name="ContractInfo">
 import {
-  addContractInfo, auditContractInfo,
+  addContractInfo,
+  auditContractInfo,
   delContractInfo,
   getContractInfo,
-  listContractInfo, signContractInfo,
+  listContractInfo,
+  signContractInfo,
   updateContractInfo
 } from "@/api/contract/contractInfo";
 import {listKeyInfo} from "@/api/contract/keyInfo.js";
 import {addThirdPartyInfo} from "@/api/contract/thirdPartyInfo.js";
-import {allocatedUserList} from "@/api/system/role.js";
+import {allocatedUserListAll} from "@/api/system/role.js";
 
 const {proxy} = getCurrentInstance();
 const {
@@ -535,7 +541,7 @@ const thirdPartyQueryParams = reactive({
 });
 const getThirdPartyList = () => {
   thirdPartyLoading.value = true;
-  allocatedUserList(thirdPartyQueryParams).then(response => {
+  allocatedUserListAll(thirdPartyQueryParams).then(response => {
     thirdPartyList.value = response.rows;
     thirdPartyLoading.value = false;
   });

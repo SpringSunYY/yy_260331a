@@ -227,7 +227,8 @@ function generateKey() {
   proxy.$modal.msgSuccess("密钥生成中");
   generateKeyInfo().then(response => {
     proxy.$modal.msgSuccess("密钥生成成功");
-    form.value = response.data;
+    form.value.publicKey = response.data.publicKey;
+    form.value.privateKey = response.data.privateKey;
   });
 }
 
