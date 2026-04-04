@@ -40,9 +40,14 @@ public class ThirdPartyInfoVo implements Serializable
 
     /** 密钥信息 */
     private Long keyId;
+    private String keyName;
 
     /** 校验状态 */
     private String status;
+
+    @Excel(name = "校验时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date checkTime;
 
     /** 备注 */
     private String remark;
@@ -52,16 +57,17 @@ public class ThirdPartyInfoVo implements Serializable
 
     /** 用户 */
     private Long userId;
+    private String userName;
 
     /** 创建时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
     /** 更新人 */
     private String updateBy;
 
     /** 更新时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
 

@@ -222,6 +222,13 @@
               v-hasPermi="['contract:contractInfo:edit']"
           >签署
           </el-button>
+          <el-button
+              link
+              type="primary"
+              @click="handleThirdParty(scope.row)"
+              v-hasPermi="['contract:thirdPartyInfo:add']"
+          >第三方
+          </el-button>
           <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                      v-hasPermi="['contract:contractInfo:remove']">删除
           </el-button>
@@ -322,6 +329,38 @@
         </div>
       </template>
     </el-dialog>
+    <el-dialog :title="title" v-model="openThirdParty" width="500px" append-to-body>
+      <el-form ref="contractInfoThirdPartyRef" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="合同名称" prop="name">
+          <el-input v-model="form.name" :readonly="true" placeholder="请输入合同名称"/>
+        </el-form-item>
+        <el-form-item label="第三方用户" prop="userId">
+          <el-select
+              v-model="form.userId"
+              filterable
+              remote
+              reserve-keyword
+              placeholder="请输入用户名称"
+              :remote-method="remoteGetThirdPartyList"
+              :loading="thirdPartyLoading"
+              style="width: 100%"
+          >
+            <el-option
+                v-for="item in thirdPartyList"
+                :key="item.userId"
+                :label="item.userName"
+                :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitThirdParty">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
     <el-dialog :title="title" v-model="openSign" width="500px" append-to-body>
       <el-form ref="contractInfoSignRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="密钥信息" prop="keyId">
@@ -398,6 +437,8 @@ import {
   updateContractInfo
 } from "@/api/contract/contractInfo";
 import {listKeyInfo} from "@/api/contract/keyInfo.js";
+import {addThirdPartyInfo} from "@/api/contract/thirdPartyInfo.js";
+import {allocatedUserList} from "@/api/system/role.js";
 
 const {proxy} = getCurrentInstance();
 const {
@@ -476,6 +517,48 @@ const submitSign = () => {
         if (response.code === 200) {
           proxy.$modal.msgSuccess("签署成功");
           openSign.value = false;
+          getList();
+        }
+      });
+    }
+  });
+}
+
+const openThirdParty = ref(false)
+const thirdPartyList = ref([]);
+const thirdPartyLoading = ref(false);
+const thirdPartyQueryParams = reactive({
+  pageNum: 1,
+  pageSize: 100,
+  userName: null,
+  roleId: 100
+});
+const getThirdPartyList = () => {
+  thirdPartyLoading.value = true;
+  allocatedUserList(thirdPartyQueryParams).then(response => {
+    thirdPartyList.value = response.rows;
+    thirdPartyLoading.value = false;
+  });
+};
+const remoteGetThirdPartyList = (query) => {
+  thirdPartyQueryParams.name = query;
+  getThirdPartyList();
+}
+const handleThirdParty = (row) => {
+  reset()
+  getThirdPartyList()
+  form.value.contractId = row.id;
+  form.value.name = row.name;
+  openThirdParty.value = true;
+  title.value = "分配第三方校验";
+}
+const submitThirdParty = () => {
+  proxy.$refs['contractInfoThirdPartyRef'].validate(valid => {
+    if (valid) {
+      addThirdPartyInfo(form.value).then(response => {
+        if (response.code === 200) {
+          proxy.$modal.msgSuccess("分配成功");
+          openThirdParty.value = false;
           getList();
         }
       });
@@ -587,6 +670,7 @@ function getList() {
 // 取消按钮
 function cancel() {
   open.value = false;
+  openThirdParty.value = false;
   openAudit.value = false;
   openSign.value = false;
   reset();

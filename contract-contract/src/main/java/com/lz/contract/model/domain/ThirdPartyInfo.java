@@ -51,12 +51,19 @@ public class ThirdPartyInfo implements Serializable
     private String contractStatus;
 
     /** 密钥信息 */
-    @Excel(name = "密钥信息")
+    @Excel(name = "密钥信息",type = Excel.Type.IMPORT)
     private Long keyId;
+    @Excel(name = "密钥信息",type = Excel.Type.EXPORT)
+    @TableField(exist = false)
+    private String keyName;
 
     /** 校验状态 */
     @Excel(name = "校验状态", dictType = "third_party_status")
     private String status;
+
+    @Excel(name = "校验时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date checkTime;
 
     /** 备注 */
     @Excel(name = "备注")
@@ -67,11 +74,14 @@ public class ThirdPartyInfo implements Serializable
     private String createBy;
 
     /** 用户 */
-    @Excel(name = "用户")
+    @Excel(name = "用户",type = Excel.Type.IMPORT)
     private Long userId;
+    @Excel(name = "用户",type = Excel.Type.EXPORT)
+    @TableField(exist = false)
+    private String userName;
 
     /** 创建时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "创建时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date createTime;
 
@@ -80,7 +90,7 @@ public class ThirdPartyInfo implements Serializable
     private String updateBy;
 
     /** 更新时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "更新时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date updateTime;
 

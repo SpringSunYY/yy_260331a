@@ -72,6 +72,10 @@ public class ContractInfoVo implements Serializable {
      */
     private String keyName;
 
+    /**
+     * 签署时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date signTime;
 
     /**

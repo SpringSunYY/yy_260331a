@@ -1,28 +1,44 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lz.contract.mapper.ThirdPartyInfoMapper">
-    
+
     <resultMap type="ThirdPartyInfo" id="ThirdPartyInfoResult">
-        <result property="id"    column="id"    />
-        <result property="contractId"    column="contract_id"    />
-        <result property="name"    column="name"    />
-        <result property="type"    column="type"    />
-        <result property="fileUrl"    column="file_url"    />
-        <result property="contractStatus"    column="contract_status"    />
-        <result property="keyId"    column="key_id"    />
-        <result property="status"    column="status"    />
-        <result property="remark"    column="remark"    />
-        <result property="createBy"    column="create_by"    />
-        <result property="userId"    column="user_id"    />
-        <result property="createTime"    column="create_time"    />
-        <result property="updateBy"    column="update_by"    />
-        <result property="updateTime"    column="update_time"    />
+        <result property="id" column="id"/>
+        <result property="contractId" column="contract_id"/>
+        <result property="name" column="name"/>
+        <result property="type" column="type"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="contractStatus" column="contract_status"/>
+        <result property="keyId" column="key_id"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="userId" column="user_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
     </resultMap>
 
     <sql id="selectThirdPartyInfoVo">
-        select id, contract_id, name, type, file_url, contract_status, key_id, status, remark, create_by, user_id, create_time, update_by, update_time from tb_third_party_info
+        select id,
+               contract_id,
+               name,
+               type,
+               file_url,
+               contract_status,
+               key_id,
+               check_time,
+               status,
+               remark,
+               create_by,
+               user_id,
+               create_time,
+               update_by,
+               update_time
+        from tb_third_party_info
     </sql>
 
     <select id="selectThirdPartyInfoList" parameterType="ThirdPartyInfo" resultMap="ThirdPartyInfoResult">
@@ -39,7 +55,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by create_time desc
     </select>
-    
+
     <select id="selectThirdPartyInfoById" parameterType="Long" resultMap="ThirdPartyInfoResult">
         <include refid="selectThirdPartyInfoVo"/>
         where id = #{id}
@@ -54,6 +70,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="fileUrl != null and fileUrl != ''">file_url,</if>
             <if test="contractStatus != null and contractStatus != ''">contract_status,</if>
             <if test="keyId != null">key_id,</if>
+            <if test="checkTime != null">check_time,</if>
             <if test="status != null and status != ''">status,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null and createBy != ''">create_by,</if>
@@ -61,7 +78,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="contractId != null">#{contractId},</if>
             <if test="name != null and name != ''">#{name},</if>
@@ -69,6 +86,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
             <if test="contractStatus != null and contractStatus != ''">#{contractStatus},</if>
             <if test="keyId != null">#{keyId},</if>
+            <if test="checkTime != null">#{checkTime},</if>
             <if test="status != null and status != ''">#{status},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null and createBy != ''">#{createBy},</if>
@@ -76,7 +94,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateThirdPartyInfo" parameterType="ThirdPartyInfo">
@@ -100,11 +118,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteThirdPartyInfoById" parameterType="Long">
-        delete from tb_third_party_info where id = #{id}
+        delete
+        from tb_third_party_info
+        where id = #{id}
     </delete>
 
     <delete id="deleteThirdPartyInfoByIds" parameterType="String">
-        delete from tb_third_party_info where id in 
+        delete from tb_third_party_info where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
