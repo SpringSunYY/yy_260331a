@@ -123,6 +123,25 @@ public class ContractInfoServiceImpl extends ServiceImpl<ContractInfoMapper, Con
         return contractInfoMapper.updateContractInfo(contractInfo);
     }
 
+    @Override
+    public int auditContractInfo(ContractInfo contractInfo) {
+        ContractInfo contractInfoDb = contractInfoMapper.selectContractInfoById(contractInfo.getId());
+        if (StringUtils.isNull(contractInfoDb)) {
+            throw new RuntimeException("合同信息不存在");
+        }
+        //如果已经通过
+        if (contractInfoDb.getAuditStatus().equals(ContractAuditStatusEnum.CONTRACT_AUDIT_STATUS_2.getValue())) {
+            throw new RuntimeException("合同信息已经通过，不可再审核");
+        }
+        //如果传过来通过
+        if (contractInfo.getAuditStatus().equals(ContractAuditStatusEnum.CONTRACT_AUDIT_STATUS_2.getValue())) {
+            contractInfo.setStatus(ContractStatusEnum.CONTRACT_STATUS_2.getValue());
+        }
+        contractInfo.setAuditUser(SecurityUtils.getUsername());
+        contractInfo.setAuditTime(DateUtils.getNowDate());
+        return contractInfoMapper.updateContractInfo(contractInfo);
+    }
+
     /**
      * 批量删除合同信息
      *

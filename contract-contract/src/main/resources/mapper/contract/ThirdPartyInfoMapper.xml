@@ -27,14 +27,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectThirdPartyInfoList" parameterType="ThirdPartyInfo" resultMap="ThirdPartyInfoResult">
         <include refid="selectThirdPartyInfoVo"/>
-        <where>  
-            <if test="contractId != null "> and contract_id = #{contractId}</if>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="type != null  and type != ''"> and type = #{type}</if>
-            <if test="contractStatus != null  and contractStatus != ''"> and contract_status = #{contractStatus}</if>
-            <if test="status != null  and status != ''"> and status = #{status}</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+        <where>
+            <if test="contractId != null ">and contract_id = #{contractId}</if>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="type != null  and type != ''">and type = #{type}</if>
+            <if test="contractStatus != null  and contractStatus != ''">and contract_status = #{contractStatus}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+                and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}
+            </if>
         </where>
+        order by create_time desc
     </select>
     
     <select id="selectThirdPartyInfoById" parameterType="Long" resultMap="ThirdPartyInfoResult">

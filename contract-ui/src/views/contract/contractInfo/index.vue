@@ -198,10 +198,17 @@
           <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" width="200" fixed="right" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
                      v-hasPermi="['contract:contractInfo:edit']">修改
+          </el-button>
+          <el-button
+              link
+              type="primary"
+              @click="handleAudit(scope.row)"
+              v-hasPermi="['contract:contractInfo:audit']"
+          >审核
           </el-button>
           <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                      v-hasPermi="['contract:contractInfo:remove']">删除
@@ -303,12 +310,35 @@
         </div>
       </template>
     </el-dialog>
+    <el-dialog :title="title" v-model="openAudit" width="500px" append-to-body>
+      <el-form ref="contractInfoAuditRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="审核状态" prop="auditStatus">
+          <el-select v-model="form.auditStatus" placeholder="请选择审核状态">
+            <el-option
+                v-for="dict in contract_audit_status"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="审核描述" prop="auditDesc">
+          <el-input v-model="form.auditDesc" type="textarea" placeholder="请输入内容"/>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitAudit">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="ContractInfo">
 import {
-  addContractInfo,
+  addContractInfo, auditContractInfo,
   delContractInfo,
   getContractInfo,
   listContractInfo,
@@ -352,6 +382,29 @@ const getKeyList = () => {
 const remoteGetKeyList = (query) => {
   keyQueryParams.name = query;
   getKeyList();
+}
+const openAudit = ref(false)
+const handleAudit = (row) => {
+  reset()
+  getContractInfo(row.id).then(response => {
+    form.value = response.data;
+    openAudit.value = true;
+    title.value = "审核合同信息";
+  });
+}
+
+const submitAudit = () => {
+  proxy.$refs['contractInfoAuditRef'].validate(valid => {
+    if (valid) {
+      auditContractInfo(form.value).then(response => {
+        if (response.code === 200) {
+          proxy.$modal.msgSuccess("审核成功");
+          openAudit.value = false;
+          getList();
+        }
+      });
+    }
+  });
 }
 
 const data = reactive({
@@ -454,6 +507,7 @@ function getList() {
 // 取消按钮
 function cancel() {
   open.value = false;
+  openAudit.value = false;
   reset();
 }
 

@@ -2,6 +2,8 @@ package com.lz.contract.controller;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.lz.contract.model.dto.contractInfo.ContractInfoAudit;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.annotation.Resource;
@@ -102,6 +104,14 @@ public class ContractInfoController extends BaseController
     {
         ContractInfo contractInfo = ContractInfoEdit.editToObj(contractInfoEdit);
         return toAjax(contractInfoService.updateContractInfo(contractInfo));
+    }
+
+    @PreAuthorize("@ss.hasPermi('contract:contractInfo:audit')")
+    @Log(title = "合同信息", businessType = BusinessType.UPDATE)
+    @PutMapping("/audit")
+    public AjaxResult audit(@RequestBody ContractInfoAudit contractInfoAudit){
+        ContractInfo contractInfo = ContractInfoAudit.auditToObj(contractInfoAudit);
+        return toAjax(contractInfoService.auditContractInfo(contractInfo));
     }
 
     /**

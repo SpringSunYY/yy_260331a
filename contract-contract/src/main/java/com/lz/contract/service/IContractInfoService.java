@@ -49,6 +49,14 @@ public interface IContractInfoService extends IService<ContractInfo>
     public int updateContractInfo(ContractInfo contractInfo);
 
     /**
+     * 审核合同信息
+     *
+     * @param contractInfo 审核信息
+     * @return 结果
+     */
+    int auditContractInfo(ContractInfo contractInfo);
+
+    /**
      * 批量删除合同信息
      * 
      * @param ids 需要删除的合同信息主键集合
