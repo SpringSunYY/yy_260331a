@@ -1,24 +1,26 @@
 package com.lz.contract.service;
 
-import java.util.List;
-import com.lz.contract.model.domain.ContractInfo;
-import com.lz.contract.model.vo.contractInfo.ContractInfoVo;
-import com.lz.contract.model.dto.contractInfo.ContractInfoQuery;
-
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.lz.contract.model.domain.ContractInfo;
+import com.lz.contract.model.dto.contractInfo.ContractInfoQuery;
+import com.lz.contract.model.dto.contractInfo.ContractInfoSign;
+import com.lz.contract.model.vo.contractInfo.ContractInfoVo;
+
+import java.util.List;
+
 /**
  * 合同信息Service接口
- * 
+ *
  * @author YY
  * @date 2026-04-03
  */
-public interface IContractInfoService extends IService<ContractInfo>
-{
+public interface IContractInfoService extends IService<ContractInfo> {
     //region mybatis代码
+
     /**
      * 查询合同信息
-     * 
+     *
      * @param id 合同信息主键
      * @return 合同信息
      */
@@ -26,7 +28,7 @@ public interface IContractInfoService extends IService<ContractInfo>
 
     /**
      * 查询合同信息列表
-     * 
+     *
      * @param contractInfo 合同信息
      * @return 合同信息集合
      */
@@ -34,7 +36,7 @@ public interface IContractInfoService extends IService<ContractInfo>
 
     /**
      * 新增合同信息
-     * 
+     *
      * @param contractInfo 合同信息
      * @return 结果
      */
@@ -42,7 +44,7 @@ public interface IContractInfoService extends IService<ContractInfo>
 
     /**
      * 修改合同信息
-     * 
+     *
      * @param contractInfo 合同信息
      * @return 结果
      */
@@ -57,8 +59,16 @@ public interface IContractInfoService extends IService<ContractInfo>
     int auditContractInfo(ContractInfo contractInfo);
 
     /**
+     * 签署合同信息
+     *
+     * @param contractInfo 签署信息
+     * @return 结果
+     */
+    int signContractInfo(ContractInfoSign contractInfo);
+
+    /**
      * 批量删除合同信息
-     * 
+     *
      * @param ids 需要删除的合同信息主键集合
      * @return 结果
      */
@@ -66,12 +76,13 @@ public interface IContractInfoService extends IService<ContractInfo>
 
     /**
      * 删除合同信息信息
-     * 
+     *
      * @param id 合同信息主键
      * @return 结果
      */
     public int deleteContractInfoById(Long id);
     //endregion
+
     /**
      * 获取查询条件
      *

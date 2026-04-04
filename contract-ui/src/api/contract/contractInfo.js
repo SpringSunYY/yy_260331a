@@ -44,6 +44,15 @@ export function auditContractInfo(data) {
     })
 }
 
+// 签署合同
+export function signContractInfo(data) {
+    return request({
+        url: '/contract/contractInfo/sign',
+        method: 'put',
+        data: data
+    })
+}
+
 // 删除合同信息
 export function delContractInfo(id) {
     return request({

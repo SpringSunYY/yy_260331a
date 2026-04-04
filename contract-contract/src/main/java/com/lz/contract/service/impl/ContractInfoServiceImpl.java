@@ -12,6 +12,7 @@ import com.lz.contract.mapper.ContractInfoMapper;
 import com.lz.contract.model.domain.ContractInfo;
 import com.lz.contract.model.domain.KeyInfo;
 import com.lz.contract.model.dto.contractInfo.ContractInfoQuery;
+import com.lz.contract.model.dto.contractInfo.ContractInfoSign;
 import com.lz.contract.model.vo.contractInfo.ContractInfoVo;
 import com.lz.contract.service.IContractInfoService;
 import com.lz.contract.service.IKeyInfoService;
@@ -118,6 +119,10 @@ public class ContractInfoServiceImpl extends ServiceImpl<ContractInfoMapper, Con
         if (!keyInfo.getUserId().equals(contractInfoDb.getUserId())) {
             throw new RuntimeException("密钥信息不属于当前用户");
         }
+        //合同审核通过不可修改
+        if (contractInfoDb.getAuditStatus().equals(ContractAuditStatusEnum.CONTRACT_AUDIT_STATUS_2.getValue())) {
+            throw new RuntimeException("合同信息已经通过，不可修改");
+        }
         contractInfo.setUpdateBy(SecurityUtils.getUsername());
         contractInfo.setUpdateTime(DateUtils.getNowDate());
         return contractInfoMapper.updateContractInfo(contractInfo);
@@ -140,6 +145,37 @@ public class ContractInfoServiceImpl extends ServiceImpl<ContractInfoMapper, Con
         contractInfo.setAuditUser(SecurityUtils.getUsername());
         contractInfo.setAuditTime(DateUtils.getNowDate());
         return contractInfoMapper.updateContractInfo(contractInfo);
+    }
+
+    @Override
+    public int signContractInfo(ContractInfoSign signInfo) {
+        ContractInfo contractInfoDb = contractInfoMapper.selectContractInfoById(signInfo.getId());
+        if (StringUtils.isNull(contractInfoDb)) {
+            throw new RuntimeException("合同信息不存在");
+        }
+        //如果合同没有审核通过
+        if (!contractInfoDb.getAuditStatus().equals(ContractAuditStatusEnum.CONTRACT_AUDIT_STATUS_2.getValue())) {
+            throw new RuntimeException("合同信息没有审核通过，不可签署");
+        }
+        //如果合同状态不是待签署
+        if (!contractInfoDb.getStatus().equals(ContractStatusEnum.CONTRACT_STATUS_2.getValue())) {
+            throw new RuntimeException("合同信息状态不是待签署，不可签署");
+        }
+        //校验密钥信息
+        KeyInfo keyInfo = keyInfoService.selectKeyInfoById(contractInfoDb.getKeyId());
+        if (StringUtils.isNull(keyInfo)) {
+            throw new RuntimeException("密钥信息不存在");
+        }
+        //校验密钥信息
+        if (!keyInfo.getUserId().equals(contractInfoDb.getUserId())) {
+            throw new RuntimeException("密钥信息不属于当前用户");
+        }
+        if (!keyInfoService.matchKeyPair(signInfo.getPrivateKey(), keyInfo.getPublicKey())) {
+            throw new RuntimeException("密钥信息不匹配");
+        }
+        contractInfoDb.setSignTime(DateUtils.getNowDate());
+        contractInfoDb.setStatus(ContractStatusEnum.CONTRACT_STATUS_3.getValue());
+        return contractInfoMapper.updateContractInfo(contractInfoDb);
     }
 
     /**

@@ -3,10 +3,11 @@ package com.lz.contract.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.lz.contract.model.dto.contractInfo.ContractInfoAudit;
+import com.lz.contract.model.dto.contractInfo.*;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -21,9 +22,6 @@ import com.lz.common.core.domain.AjaxResult;
 import com.lz.common.enums.BusinessType;
 import com.lz.contract.model.domain.ContractInfo;
 import com.lz.contract.model.vo.contractInfo.ContractInfoVo;
-import com.lz.contract.model.dto.contractInfo.ContractInfoQuery;
-import com.lz.contract.model.dto.contractInfo.ContractInfoInsert;
-import com.lz.contract.model.dto.contractInfo.ContractInfoEdit;
 import com.lz.contract.service.IContractInfoService;
 import com.lz.common.utils.poi.ExcelUtil;
 import com.lz.common.core.page.TableDataInfo;
@@ -106,12 +104,25 @@ public class ContractInfoController extends BaseController
         return toAjax(contractInfoService.updateContractInfo(contractInfo));
     }
 
+    /**
+     * 审核合同信息
+     */
     @PreAuthorize("@ss.hasPermi('contract:contractInfo:audit')")
     @Log(title = "合同信息", businessType = BusinessType.UPDATE)
     @PutMapping("/audit")
     public AjaxResult audit(@RequestBody ContractInfoAudit contractInfoAudit){
         ContractInfo contractInfo = ContractInfoAudit.auditToObj(contractInfoAudit);
         return toAjax(contractInfoService.auditContractInfo(contractInfo));
+    }
+
+    /**
+     * 签署合同信息
+     */
+    @PreAuthorize("@ss.hasPermi('contract:contractInfo:edit')")
+    @Log(title = "合同信息", businessType = BusinessType.UPDATE)
+    @PutMapping("/sign")
+    public AjaxResult sign(@Validated @RequestBody ContractInfoSign contractInfoSign){
+        return toAjax(contractInfoService.signContractInfo(contractInfoSign));
     }
 
     /**

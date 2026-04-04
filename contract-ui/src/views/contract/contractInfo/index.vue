@@ -165,34 +165,39 @@
       </el-table-column>
       <el-table-column label="密钥信息" align="center" prop="keyName" v-if="columns[9].visible"
                        :show-overflow-tooltip="true"/>
-      <el-table-column label="审核状态" align="center" prop="auditStatus" v-if="columns[10].visible">
+      <el-table-column label="签署时间" align="center" prop="signTime" width="180" v-if="columns[10].visible">
+        <template #default="scope">
+          <span>{{ parseTime(scope.row.signTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="审核状态" align="center" prop="auditStatus" v-if="columns[11].visible">
         <template #default="scope">
           <dict-tag :options="contract_audit_status" :value="scope.row.auditStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="审核人" align="center" prop="auditUser" v-if="columns[11].visible"
+      <el-table-column label="审核人" align="center" prop="auditUser" v-if="columns[12].visible"
                        :show-overflow-tooltip="true"/>
-      <el-table-column label="审核时间" align="center" prop="auditTime" width="180" v-if="columns[12].visible"
+      <el-table-column label="审核时间" align="center" prop="auditTime" width="180" v-if="columns[13].visible"
                        :show-overflow-tooltip="true">
         <template #default="scope">
           <span>{{ parseTime(scope.row.auditTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审核描述" align="center" prop="auditDesc" v-if="columns[13].visible"
+      <el-table-column label="审核描述" align="center" prop="auditDesc" v-if="columns[14].visible"
                        :show-overflow-tooltip="true"/>
-      <el-table-column label="备注" align="center" prop="remark" v-if="columns[14].visible"
+      <el-table-column label="备注" align="center" prop="remark" v-if="columns[15].visible"
                        :show-overflow-tooltip="true"/>
-      <el-table-column label="创建人" align="center" prop="userName" v-if="columns[15].visible"
+      <el-table-column label="创建人" align="center" prop="userName" v-if="columns[16].visible"
                        :show-overflow-tooltip="true"/>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180" v-if="columns[16].visible"
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180" v-if="columns[17].visible"
                        :show-overflow-tooltip="true">
         <template #default="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="更新人" align="center" prop="updateBy" v-if="columns[17].visible"
+      <el-table-column label="更新人" align="center" prop="updateBy" v-if="columns[18].visible"
                        :show-overflow-tooltip="true"/>
-      <el-table-column label="更新时间" align="center" prop="updateTime" width="180" v-if="columns[18].visible"
+      <el-table-column label="更新时间" align="center" prop="updateTime" width="180" v-if="columns[19].visible"
                        :show-overflow-tooltip="true">
         <template #default="scope">
           <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
@@ -209,6 +214,13 @@
               @click="handleAudit(scope.row)"
               v-hasPermi="['contract:contractInfo:audit']"
           >审核
+          </el-button>
+          <el-button
+              link
+              type="primary"
+              @click="handleSign(scope.row)"
+              v-hasPermi="['contract:contractInfo:edit']"
+          >签署
           </el-button>
           <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                      v-hasPermi="['contract:contractInfo:remove']">删除
@@ -310,6 +322,47 @@
         </div>
       </template>
     </el-dialog>
+    <el-dialog :title="title" v-model="openSign" width="500px" append-to-body>
+      <el-form ref="contractInfoSignRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="密钥信息" prop="keyId">
+          <el-select
+              :disabled="true"
+              v-model="form.keyId"
+              filterable
+              remote
+              reserve-keyword
+              placeholder="请输入密钥名称"
+              :remote-method="remoteGetKeyList"
+              :loading="keyLoading"
+              style="width: 100%"
+          >
+            <el-option
+                v-for="item in keyList"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="私钥" prop="privateKey">
+          <template #label>
+                 <span>
+                   <el-tooltip content='系统不会存储密钥信息，请自己保存' placement="top">
+                     <el-icon><question-filled/></el-icon>
+                   </el-tooltip>
+                   密钥
+                 </span>
+          </template>
+          <el-input v-model="form.privateKey" type="textarea" placeholder="请输入内容"/>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitSign">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
     <el-dialog :title="title" v-model="openAudit" width="500px" append-to-body>
       <el-form ref="contractInfoAuditRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="审核状态" prop="auditStatus">
@@ -341,7 +394,7 @@ import {
   addContractInfo, auditContractInfo,
   delContractInfo,
   getContractInfo,
-  listContractInfo,
+  listContractInfo, signContractInfo,
   updateContractInfo
 } from "@/api/contract/contractInfo";
 import {listKeyInfo} from "@/api/contract/keyInfo.js";
@@ -407,6 +460,29 @@ const submitAudit = () => {
   });
 }
 
+const openSign = ref(false)
+const handleSign = (row) => {
+  reset()
+  getContractInfo(row.id).then(response => {
+    form.value = response.data;
+    openSign.value = true;
+    title.value = "签署合同信息";
+  });
+}
+const submitSign = () => {
+  proxy.$refs['contractInfoSignRef'].validate(valid => {
+    if (valid) {
+      signContractInfo(form.value).then(response => {
+        if (response.code === 200) {
+          proxy.$modal.msgSuccess("签署成功");
+          openSign.value = false;
+          getList();
+        }
+      });
+    }
+  });
+}
+
 const data = reactive({
   form: {},
   // 导出地址
@@ -458,6 +534,9 @@ const data = reactive({
     createTime: [
       {required: true, message: "创建时间不能为空", trigger: "blur"}
     ],
+    privateKey: [
+      {required: true, message: "私钥不能为空", trigger: "blur"}
+    ],
   },
   //表格展示列
   columns: [
@@ -471,15 +550,16 @@ const data = reactive({
     {key: 7, label: '条款补充', visible: true},
     {key: 8, label: '合同状态', visible: true},
     {key: 9, label: '密钥信息', visible: true},
-    {key: 10, label: '审核状态', visible: true},
-    {key: 11, label: '审核人', visible: true},
-    {key: 12, label: '审核时间', visible: false},
-    {key: 13, label: '审核描述', visible: false},
-    {key: 14, label: '备注', visible: true},
-    {key: 15, label: '创建人', visible: true},
-    {key: 16, label: '创建时间', visible: true},
-    {key: 17, label: '更新人', visible: false},
-    {key: 18, label: '更新时间', visible: false},
+    {key: 10, label: '签署时间', visible: true},
+    {key: 11, label: '审核状态', visible: true},
+    {key: 12, label: '审核人', visible: true},
+    {key: 13, label: '审核时间', visible: false},
+    {key: 14, label: '审核描述', visible: false},
+    {key: 15, label: '备注', visible: true},
+    {key: 16, label: '创建人', visible: true},
+    {key: 17, label: '创建时间', visible: true},
+    {key: 18, label: '更新人', visible: false},
+    {key: 19, label: '更新时间', visible: false},
   ],
 });
 
@@ -508,6 +588,7 @@ function getList() {
 function cancel() {
   open.value = false;
   openAudit.value = false;
+  openSign.value = false;
   reset();
 }
 

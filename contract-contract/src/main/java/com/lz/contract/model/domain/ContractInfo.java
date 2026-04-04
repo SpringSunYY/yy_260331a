@@ -88,6 +88,10 @@ public class ContractInfo implements Serializable {
     @Excel(name = "密钥名称", type = Excel.Type.EXPORT)
     private String keyName;
 
+    @Excel(name = "签署时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date signTime;
+
     /**
      * 审核状态
      */

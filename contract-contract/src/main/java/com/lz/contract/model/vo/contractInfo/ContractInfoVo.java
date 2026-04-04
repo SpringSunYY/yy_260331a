@@ -72,6 +72,8 @@ public class ContractInfoVo implements Serializable {
      */
     private String keyName;
 
+    private Date signTime;
+
     /**
      * 审核状态
      */
